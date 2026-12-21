@@ -16,6 +16,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '0.14.0',
+    date: '2026-12-20',
+    title: { es: 'Reglas para admins', en: 'Admin rules' },
+    changes: [
+      { es: 'Quien se registra ahora entra como músico; un admin lo puede hacer admin desde su perfil. Nadie puede cambiar su propio rol y la banda siempre conserva al menos un admin.', en: 'New sign-ups now join as band members; an admin can make them admin from their profile. Nobody can change their own role, and the band always keeps at least one admin.' },
+      { es: 'Los admins pueden eliminar a un miembro sin actividad en la banda (sin dinero, equipo, foro, asistencia ni votos), por ejemplo una cuenta duplicada.', en: 'Admins can delete a member with no band activity (no money, gear, forum posts, RSVPs or votes), such as a duplicate account.' },
+    ],
+  },
+  {
     version: '0.13.1',
     date: '2026-10-28',
     title: { es: 'Archivar encuestas de fechas', en: 'Archive date polls' },
