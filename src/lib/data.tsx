@@ -13,11 +13,11 @@ import {
   addComment as apiAddComment, addEventMedia as apiAddEventMedia, addEventPhotos as apiAddEventPhotos, addTake as apiAddTake, createEvent as apiCreateEvent, createGear as apiCreateGear, createInstrument as apiCreateInstrument, createLink as apiCreateLink, deleteLink as apiDeleteLink,
   createSong as apiCreateSong, createThread as apiCreateThread, addThreadPollOption as apiAddThreadPollOption, createThreadPoll as apiCreateThreadPoll, createTransaction as apiCreateTransaction, deleteComment as apiDeleteComment, deleteEventMedia as apiDeleteEventMedia, deleteTake as apiDeleteTake, deleteThreadMedia as apiDeleteThreadMedia, deleteTransaction as apiDeleteTransaction, fetchAll, onboard as apiOnboard, pickPoll as apiPickPoll,
   setEventPinned as apiSetEventPinned, setEventState as apiSetEventState, setEventSetlist as apiSetEventSetlist, setRsvp as apiSetRsvp, setSongInstruments as apiSetSongInstruments, setSongLinks as apiSetSongLinks, setEventLinks as apiSetEventLinks,
-  addThreadMedia as apiAddThreadMedia, addThreadRefs as apiAddThreadRefs, settleEvent as apiSettleEvent, setCommentReaction as apiSetCommentReaction, setThreadArchived as apiSetThreadArchived, setThreadPinned as apiSetThreadPinned, setThreadReaction as apiSetThreadReaction, submitFeedback as apiSubmitFeedback, transferCustody as apiTransferCustody, updateEvent as apiUpdateEvent, updateMemberInstruments as apiUpdateMemberInstruments, updateSong as apiUpdateSong, updateTransaction as apiUpdateTransaction, voteThreadPoll as apiVoteThreadPoll,
+  addThreadMedia as apiAddThreadMedia, addThreadRefs as apiAddThreadRefs, settleEvent as apiSettleEvent, setCommentReaction as apiSetCommentReaction, setThreadArchived as apiSetThreadArchived, setThreadPinned as apiSetThreadPinned, setThreadReaction as apiSetThreadReaction, submitFeedback as apiSubmitFeedback, transferCustody as apiTransferCustody, updateEvent as apiUpdateEvent, updateMemberInstruments as apiUpdateMemberInstruments, setMemberRole as apiSetMemberRole, memberHasData as apiMemberHasData, deleteMember as apiDeleteMember, updateSong as apiUpdateSong, updateTransaction as apiUpdateTransaction, voteThreadPoll as apiVoteThreadPoll,
   createAvailabilityPoll as apiCreateAvailabilityPoll, deleteAvailabilityPoll as apiDeleteAvailabilityPoll, setAvailability as apiSetAvailability, setAvailabilityArchived as apiSetAvailabilityArchived, setAvailabilityClosed as apiSetAvailabilityClosed, updateAvailabilityPoll as apiUpdateAvailabilityPoll,
   uploadEventPhoto as apiUploadEventPhoto, uploadForumPhoto as apiUploadForumPhoto, uploadProof as apiUploadProof, type DataSnapshot,
 } from './api';
-import type { AvailabilityAnswer, AvailabilitySlot, AvailabilitySlotInput, EventType, LinkCategory, GearCondition, GenreId, LinkKind, Proficiency, ProofKind, ReactionKind, RsvpStatus, TxCategory, TxKind, VocalFlag } from '../types';
+import type { AvailabilityAnswer, AvailabilitySlot, AvailabilitySlotInput, EventType, LinkCategory, GearCondition, GenreId, LinkKind, Proficiency, ProofKind, ReactionKind, Role, RsvpStatus, TxCategory, TxKind, VocalFlag } from '../types';
 import { logError } from './log';
 
 export interface CreateThreadInput { title: string; body: string; }
@@ -49,6 +49,12 @@ export interface DataValue extends DataSnapshot {
   createInstrument: (name: string) => Promise<string | undefined>;
   onboard: (instruments: { id: string; lv: Proficiency }[], vocals: VocalFlag[]) => Promise<void>;
   updateMemberInstruments: (profileId: string, instruments: { id: string; lv: Proficiency }[], vocals: VocalFlag[]) => Promise<void>;
+  /** Promote/demote a member (admin only). */
+  setMemberRole: (profileId: string, role: Role) => Promise<void>;
+  /** Whether a member has band data that blocks deleting them. */
+  memberHasData: (profileId: string) => Promise<boolean>;
+  /** Delete a member with no band data; resolves true on success. */
+  deleteMember: (profileId: string) => Promise<boolean | undefined>;
   setSongInstruments: (songId: string, instrumentIds: string[]) => Promise<void>;
   addTake: (eventId: string, songId: string, url: string) => Promise<void>;
   deleteTake: (id: string) => Promise<void>;
@@ -231,6 +237,9 @@ export function DataProvider({ children }: { children: ReactNode }) {
       createInstrument: (name) => run(() => apiCreateInstrument(name)),
       onboard: (instruments, vocals) => run(() => apiOnboard(uid, instruments, vocals)),
       updateMemberInstruments: (profileId, instruments, vocals) => run(() => apiUpdateMemberInstruments(profileId, instruments, vocals)),
+      setMemberRole: (profileId, role) => run(() => apiSetMemberRole(profileId, role)),
+      memberHasData: (profileId) => apiMemberHasData(profileId),
+      deleteMember: (profileId) => run(async () => { await apiDeleteMember(profileId); return true; }),
       setSongInstruments: (songId, instrumentIds) => run(() => apiSetSongInstruments(songId, instrumentIds)),
       addTake: (eventId, songId, url) => run(() => apiAddTake(eventId, songId, url)),
       deleteTake: (id) => run(() => apiDeleteTake(id)),

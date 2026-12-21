@@ -1,7 +1,7 @@
 /** Write side: members. */
 import { supabase } from '../supabase';
 import { newId } from './shared';
-import type { Proficiency, VocalFlag } from '../../types';
+import type { Proficiency, Role, VocalFlag } from '../../types';
 
 /** Create a custom instrument in the catalog; returns its id. */
 export async function createInstrument(name: string): Promise<string> {
@@ -36,4 +36,20 @@ export async function onboard(
 ): Promise<void> {
   await updateMemberInstruments(profileId, instruments, vocals);
   await supabase.from('profiles').update({ onboarded: true }).eq('id', profileId).throwOnError();
+}
+
+/** Promote or demote a member (admin only; the DB refuses self-changes and demoting the last admin). */
+export async function setMemberRole(profileId: string, role: Role): Promise<void> {
+  await supabase.from('profiles').update({ role }).eq('id', profileId).throwOnError();
+}
+
+/** True when the member owns or appears in band data (money, gear, posts, RSVPs, votes…) and so can't be deleted. */
+export async function memberHasData(profileId: string): Promise<boolean> {
+  const { data } = await supabase.rpc('member_has_data', { target: profileId }).throwOnError();
+  return data !== false;
+}
+
+/** Delete a member with no band data, and their login (admin only, never yourself). */
+export async function deleteMember(profileId: string): Promise<void> {
+  await supabase.rpc('delete_member', { target: profileId }).throwOnError();
 }

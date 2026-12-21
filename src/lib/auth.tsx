@@ -34,7 +34,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    // No profile row — recreate it (everyone is admin by default). Covers
+    // No profile row — recreate it (as a member; an admin promotes). Covers
     // existing auth users after a DB wipe and any case where the sign-up
     // trigger didn't fire.
     const { data: { session } } = await supabase.auth.getSession();
@@ -46,7 +46,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       (u.email?.split('@')[0] ?? '');
     const { data: created } = await supabase
       .from('profiles')
-      .upsert({ id: userId, name, email: u.email ?? '', role: 'admin' }, { onConflict: 'id' })
+      .upsert({ id: userId, name, email: u.email ?? '' }, { onConflict: 'id' })
       .select('*')
       .single();
     if (created) setProfile(created as Profile);
@@ -91,13 +91,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
     if (error) return { error: error.message };
 
-    // Fallback profile insert (role 'admin' — everyone is admin by default).
+    // Fallback profile insert (role defaults to 'member'; the DB refuses 'admin').
     // The trigger normally creates this row; the upsert is a no-op then, but it
     // keeps email sign-up working even before V2 is applied.
     if (data.user) {
       const { error: profileError } = await supabase
         .from('profiles')
-        .upsert({ id: data.user.id, name, email, role: 'admin' }, { onConflict: 'id' });
+        .upsert({ id: data.user.id, name, email }, { onConflict: 'id' });
       if (profileError) return { error: profileError.message };
     }
     return { error: null };
