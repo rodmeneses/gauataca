@@ -97,7 +97,6 @@ as $$
     or exists (select 1 from thread_comments where author_id = target)
     or exists (select 1 from thread_media where author_id = target)
     or exists (select 1 from thread_refs where author_id = target)
-    or exists (select 1 from thread_votes where profile_id = target)
     or exists (select 1 from thread_reactions where profile_id = target)
     or exists (select 1 from thread_comment_reactions where profile_id = target)
     or exists (select 1 from thread_poll_votes where profile_id = target)
